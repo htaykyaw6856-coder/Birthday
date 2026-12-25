@@ -52,6 +52,14 @@
         0 1px 0 rgba(255, 255, 255, 0.8) inset;
     }
 
+    .header-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
     .badge {
       display: inline-flex;
       align-items: center;
@@ -63,13 +71,24 @@
       font-size: 12.5px;
       font-weight: 700;
       letter-spacing: 0.2px;
-      margin-bottom: 12px;
+    }
+
+    .age-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(236, 72, 153, 0.14), rgba(79, 70, 229, 0.14));
+      color: #be185d;
+      font-size: 12.5px;
+      font-weight: 700;
+      border: 1px solid rgba(236, 72, 153, 0.22);
     }
 
     h1 {
       margin: 0 0 8px;
       font-size: clamp(26px, 5vw, 32px);
-      line-height: 1.2;
+      line-height: 1.25;
       background: linear-gradient(90deg, #1e1b4b, var(--primary), var(--primary-2));
       -webkit-background-clip: text;
       background-clip: text;
@@ -192,9 +211,13 @@
 </head>
 <body>
   <main class="card">
-    <div class="badge">✨ Birthday Guestbook</div>
-    <h1>Happy Birthday! 🎂</h1>
-    <p class="muted">မွေးနေ့ဆုတောင်းစာနှင့် လက်ဆောင်မှတ်ချက်ကို ဒီမှာ ရေးပို့နိုင်ပါသည်။</p>
+    <div class="header-meta">
+      <div class="badge">✨ Birthday Guestbook</div>
+      <div class="age-pill" id="age-badge"></div>
+    </div>
+
+    <h1 id="hero-title">Happy Birthday! 🎂</h1>
+    <p class="muted" id="hero-subtitle">မွေးနေ့ဆုတောင်းစာနှင့် လက်ဆောင်မှတ်ချက်ကို ဒီမှာ ရေးပို့နိုင်ပါသည်။</p>
 
     <div class="chips" aria-label="Quick wishes">
       <button type="button" class="chip" data-wish="မွေးနေ့မှာ ပျော်ရွှင်ပြီး ကျန်းမာချမ်းသာပါစေ 🎂">🎂 ပျော်ရွှင်ပါစေ</button>
@@ -220,8 +243,31 @@
   </main>
 
   <script>
+    // မွေးနေ့ရှင် အချက်အလက် (ဒီနေရာမှာ ပြင်နိုင်ပါသည်)
+    const BIRTHDAY_NAME = "မွေးနေ့ရှင်နာမည်"; // ဥပမာ "Su Su" သို့မဟုတ် "မေမေ"
+    const BIRTHDAY_AGE = 25;                 // ဥပမာ 25 (မပြချင်ရင် "" ထားပါ)
+
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxuJxd2NTCJxC3cA31zT3jiJF7JO2S0xmJ6lvy18fC8HTl5jlWCKIgj30jNpJw5fb_-EQ/exec";
     const STORAGE_KEY = "hbd_user_wishes_v1";
+
+    // Header တွင် နာမည်နှင့် အသက်ကို အလိုအလျောက် ပြသပေးခြင်း
+    (function applyBirthdayProfile() {
+      const titleEl = document.getElementById("hero-title");
+      const ageBadge = document.getElementById("age-badge");
+      const subtitleEl = document.getElementById("hero-subtitle");
+
+      if (BIRTHDAY_NAME) {
+        titleEl.textContent = `Happy Birthday, ${BIRTHDAY_NAME}! 🎂`;
+        document.title = `Happy Birthday, ${BIRTHDAY_NAME}!`;
+        subtitleEl.textContent = `${BIRTHDAY_NAME} အတွက် မွေးနေ့ဆုတောင်းစာနှင့် လက်ဆောင်မှတ်ချက်ကို ဒီမှာ ရေးပို့နိုင်ပါသည်။`;
+      }
+
+      if (BIRTHDAY_AGE) {
+        ageBadge.textContent = `🎉 အသက် ${BIRTHDAY_AGE} နှစ်ပြည့်`;
+      } else {
+        ageBadge.style.display = "none";
+      }
+    })();
 
     function setStatus(type, text) {
       const el = document.getElementById("status");
@@ -286,7 +332,6 @@
           }
           sent = true;
         } catch {
-          // CORS / redirect error ဖြစ်လျှင် no-cors ဖြင့် ထပ်ပို့စစ်မည်
           try {
             await fetch(SCRIPT_URL, {
               method: "POST",
