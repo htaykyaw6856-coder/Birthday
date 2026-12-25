@@ -220,7 +220,6 @@
   </main>
 
   <script>
-    // Google Apps Script Web App URL ထည့်ပါ (ဖုန်း/Laptop ကြား တစ်နေရာတည်း စုစည်းလိုလျှင်)
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxuJxd2NTCJxC3cA31zT3jiJF7JO2S0xmJ6lvy18fC8HTl5jlWCKIgj30jNpJw5fb_-EQ/exec";
     const STORAGE_KEY = "hbd_user_wishes_v1";
 
@@ -270,11 +269,14 @@
       saveLocal(list);
 
       if (SCRIPT_URL) {
+        const payload = JSON.stringify({ action: "submitPublicGift", ...entry });
+        let sent = false;
+
         try {
           const res = await fetch(SCRIPT_URL, {
             method: "POST",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({ action: "submitPublicGift", ...entry }),
+            body: payload,
           });
           const json = await res.json();
           if (!json.ok) {
@@ -282,8 +284,25 @@
             btn.disabled = false;
             return;
           }
+          sent = true;
         } catch {
-          setStatus("err", "ချိတ်ဆက်မှု error ဖြစ်ပါသည်။ SCRIPT_URL ကို စစ်ပါ။");
+          // CORS / redirect error ဖြစ်လျှင် no-cors ဖြင့် ထပ်ပို့စစ်မည်
+          try {
+            await fetch(SCRIPT_URL, {
+              method: "POST",
+              mode: "no-cors",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: payload,
+            });
+            sent = true;
+          } catch {
+            setStatus("err", "ချိတ်ဆက်မှု error ဖြစ်ပါသည်။ SCRIPT_URL သို့မဟုတ် Network ကို စစ်ပါ။");
+            btn.disabled = false;
+            return;
+          }
+        }
+
+        if (!sent) {
           btn.disabled = false;
           return;
         }
@@ -291,7 +310,7 @@
 
       e.target.reset();
       btn.disabled = false;
-      setStatus("ok", "ကျေးဇူးတင်ပါတယ်။ သင့်ဆုတောင်းကို ပို့ပြီးပါပြီ။");
+      setStatus("ok", "ကျေးဇူးတင်ပါတယ်။ သင့်ဆုတောင်းကို ပို့ပြီးပါပြီ။ (Google Sheet တွင် စစ်ပါ)");
     });
   </script>
 </body>
