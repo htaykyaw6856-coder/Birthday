@@ -7,32 +7,176 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
-      --bg: #f4f6fb; --card: #fff; --text: #111827;
-      --muted: #6b7280; --primary: #2563eb; --border: #e5e7eb;
+      --bg-1: #fdf2f8;
+      --bg-2: #eef2ff;
+      --bg-3: #f8fafc;
+      --card: rgba(255, 255, 255, 0.76);
+      --surface: rgba(255, 255, 255, 0.62);
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #4f46e5;
+      --primary-2: #ec4899;
+      --border: rgba(148, 163, 184, 0.28);
+      --ring: rgba(79, 70, 229, 0.16);
       --err: #b91c1c;
+      --err-bg: rgba(254, 242, 242, 0.85);
     }
+
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
-    .wrap { max-width: 960px; margin: 28px auto; padding: 0 16px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-bottom: 16px; box-shadow: 0 4px 16px rgba(17,24,39,0.05); }
-    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-    input { padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; flex: 1 1 220px; }
-    button { padding: 10px 14px; border: 0; border-radius: 10px; background: var(--primary); color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; }
-    button.secondary { background: #374151; }
-    button.danger { background: #dc2626; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 12% 15%, rgba(244, 114, 182, 0.24), transparent 42%),
+        radial-gradient(circle at 88% 12%, rgba(99, 102, 241, 0.22), transparent 45%),
+        linear-gradient(160deg, var(--bg-1) 0%, var(--bg-2) 52%, var(--bg-3) 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .wrap {
+      max-width: 980px;
+      margin: 28px auto;
+      padding: 0 16px 36px;
+    }
+
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px;
+      margin-bottom: 16px;
+      box-shadow:
+        0 18px 40px rgba(15, 23, 42, 0.07),
+        0 1px 0 rgba(255, 255, 255, 0.85) inset;
+    }
+
+    h2 {
+      margin: 0 0 8px;
+      font-size: 20px;
+      background: linear-gradient(90deg, #1e1b4b, var(--primary), var(--primary-2));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    input {
+      padding: 11px 14px;
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      border-radius: 13px;
+      font-size: 14px;
+      background: rgba(255, 255, 255, 0.82);
+      color: var(--text);
+      flex: 1 1 240px;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px var(--ring);
+    }
+
+    button {
+      padding: 11px 16px;
+      border: 0;
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(79, 70, 229, 0.22);
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button.secondary { background: rgba(55, 65, 81, 0.88); box-shadow: none; }
+    button.danger { background: rgba(220, 38, 38, 0.9); box-shadow: none; }
+
     .hidden { display: none; }
-    .muted { color: var(--muted); font-size: 14px; }
-    .err { color: var(--err); font-weight: 600; }
-    #qr-box { display: inline-block; padding: 14px; background: #fff; border: 1px solid var(--border); border-radius: 12px; margin-top: 12px; }
-    table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 14px; }
-    th, td { border: 1px solid var(--border); padding: 10px; text-align: left; vertical-align: top; }
-    th { background: #f9fafb; }
+    .muted { color: var(--muted); font-size: 14px; line-height: 1.55; }
+    .err {
+      color: var(--err);
+      background: var(--err-bg);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-weight: 600;
+      display: none;
+      margin-top: 10px;
+    }
+    .err.show { display: block; }
+
+    #qr-box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      margin-top: 14px;
+      min-width: 244px;
+      min-height: 244px;
+    }
+
+    #qr-box img, #qr-box canvas {
+      display: block;
+      border-radius: 8px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 11px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: rgba(255, 255, 255, 0.72);
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+
+    code {
+      background: rgba(79, 70, 229, 0.1);
+      color: var(--primary);
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div id="lock-card" class="card">
       <h2>Admin Login</h2>
+      <p class="muted">ဆုတောင်းစာရင်းများ ကြည့်ရှုရန်နှင့် QR Code ထုတ်ရန် Admin Key ထည့်ပါ။</p>
       <form id="unlock-form" class="row">
         <input id="admin-key-input" type="password" placeholder="Admin Key (local demo: admin123)" required />
         <button type="submit">Unlock</button>
@@ -43,14 +187,16 @@
     <div id="admin-app" class="hidden">
       <div class="card">
         <h2>User View QR Code</h2>
-        <p class="muted">ဒီ QR ကို scan ဖတ်ရင် <code>index.html</code> (User View) သက်သက် ပွင့်လာပါမယ်။</p>
+        <p class="muted">ဒီ QR ကို ဖုန်းနဲ့ scan ဖတ်ရင် <code>index.html</code> (User View) တိုက်ရိုက်ပွင့်လာပါမယ်။</p>
         <div class="row">
-          <input id="user-url-input" placeholder="https://htaykyaw6856-coder.github.io/mamabirthday/index.html" />
+          <input id="user-url-input" placeholder="https://htaykyaw6856-coder.github.io/Birthday/index.html" />
           <button type="button" onclick="renderQr()">QR ထုတ်မည်</button>
+          <button type="button" class="secondary" onclick="copyUserUrl()">Link Copy</button>
+          <button type="button" class="secondary" onclick="downloadQr()">QR PNG</button>
           <button type="button" class="secondary" onclick="logout()">Lock</button>
         </div>
         <div id="qr-box"></div>
-        <p id="qr-link-text" class="muted" style="word-break:break-all;"></p>
+        <p id="qr-link-text" class="muted" style="word-break:break-all; margin-top:10px;"></p>
       </div>
 
       <div class="card">
@@ -61,7 +207,7 @@
           <button type="button" class="danger" onclick="clearLocal()">Clear Local</button>
         </div>
         <p id="admin-status" class="muted"></p>
-        <div style="overflow-x:auto;">
+        <div class="table-wrap">
           <table>
             <thead>
               <tr>
@@ -85,22 +231,91 @@
     let currentRows = [];
 
     function getDefaultUserUrl() {
-      const base = `${location.origin}${location.pathname}`.replace(/admin\.html$/i, "");
-      return `${base}index.html`;
+      const cleanPath = location.pathname.replace(/admin\.html$/i, "");
+      const normalized = cleanPath.endsWith("/") ? cleanPath : `${cleanPath}/`;
+      return `${location.origin}${normalized}index.html`;
+    }
+
+    function normalizeUrl(raw) {
+      let url = (raw || "").trim();
+      if (!url) url = getDefaultUserUrl();
+      if (!/^https?:\/\//i.test(url)) url = `https://${url}`;
+      return url;
     }
 
     function getKey() {
       return sessionStorage.getItem("hbd_admin_key") || "";
     }
 
+    function setLockError(msg) {
+      const el = document.getElementById("lock-error");
+      el.textContent = msg;
+      el.classList.toggle("show", Boolean(msg));
+    }
+
     function renderQr() {
       const input = document.getElementById("user-url-input");
-      if (!input.value.trim()) input.value = getDefaultUserUrl();
-      const url = input.value.trim();
+      const url = normalizeUrl(input.value);
+      input.value = url;
+
       const box = document.getElementById("qr-box");
+      const linkText = document.getElementById("qr-link-text");
       box.innerHTML = "";
-      new QRCode(box, { text: url, width: 210, height: 210 });
-      document.getElementById("qr-link-text").textContent = url;
+      linkText.textContent = url;
+
+      // 1) qrcodejs ရှိလျှင် local canvas/img ဖြင့် ထုတ်မည်
+      if (typeof window.QRCode === "function") {
+        try {
+          new QRCode(box, {
+            text: url,
+            width: 212,
+            height: 212,
+            colorDark: "#0f172a",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.M,
+          });
+          return;
+        } catch {}
+      }
+
+      // 2) CDN block ဖြစ်နေလျှင် fallback QR image ဖြင့် ထုတ်မည်
+      const img = document.createElement("img");
+      img.alt = "QR Code";
+      img.width = 212;
+      img.height = 212;
+      img.src = `https://api.qrserver.com/v1/create-qr-code/?size=212x212&margin=8&data=${encodeURIComponent(url)}`;
+      img.onerror = () => {
+        box.innerHTML = `<span class="muted">QR မထုတ်နိုင်ပါ။ အောက်က link ကို copy ယူပြီး သုံးပါ။</span>`;
+      };
+      box.appendChild(img);
+    }
+
+    function copyUserUrl() {
+      const url = normalizeUrl(document.getElementById("user-url-input").value);
+      navigator.clipboard?.writeText(url).catch(() => {});
+      document.getElementById("qr-link-text").textContent = `${url}  (Copied!)`;
+    }
+
+    function downloadQr() {
+      const box = document.getElementById("qr-box");
+      const canvas = box.querySelector("canvas");
+      const img = box.querySelector("img");
+
+      if (canvas) {
+        const a = document.createElement("a");
+        a.href = canvas.toDataURL("image/png");
+        a.download = "birthday-user-qr.png";
+        a.click();
+        return;
+      }
+
+      if (img && img.src) {
+        const a = document.createElement("a");
+        a.href = img.src;
+        a.download = "birthday-user-qr.png";
+        a.target = "_blank";
+        a.click();
+      }
     }
 
     function loadLocal() {
@@ -190,6 +405,8 @@
       document.getElementById("lock-card").classList.toggle("hidden", unlocked);
       document.getElementById("admin-app").classList.toggle("hidden", !unlocked);
       if (unlocked) {
+        const input = document.getElementById("user-url-input");
+        if (!input.value.trim()) input.value = getDefaultUserUrl();
         renderQr();
         loadData();
       }
@@ -200,10 +417,10 @@
       const key = document.getElementById("admin-key-input").value.trim();
       if (!key) return;
       if (!SCRIPT_URL && key !== DEMO_KEY) {
-        document.getElementById("lock-error").textContent = "Local demo key: admin123";
+        setLockError("Local demo key: admin123");
         return;
       }
-      document.getElementById("lock-error").textContent = "";
+      setLockError("");
       sessionStorage.setItem("hbd_admin_key", key);
       syncLock();
     });
