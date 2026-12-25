@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday — Send Wish</title>
+  <style>
+    :root {
+      --bg: #f4f6fb; --card: #fff; --text: #111827;
+      --muted: #6b7280; --primary: #2563eb; --border: #e5e7eb;
+      --ok: #15803d; --err: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, #eef2ff 0%, var(--bg) 50%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 20px 14px;
+    }
+    .card {
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 10px 28px rgba(17, 24, 39, 0.08);
+    }
+    h1 { margin: 0 0 6px; font-size: 24px; }
+    .muted { color: var(--muted); font-size: 14px; margin: 0 0 18px; }
+    label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+    input, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 15px;
+      margin-bottom: 14px;
+    }
+    button {
+      width: 100%;
+      padding: 13px 16px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.65; cursor: not-allowed; }
+    .ok { color: var(--ok); font-weight: 600; margin-top: 12px; }
+    .err { color: var(--err); font-weight: 600; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Happy Birthday! 🎂</h1>
+    <p class="muted">မွေးနေ့ဆုတောင်းစာနှင့် လက်ဆောင်မှတ်ချက်ကို ဒီမှာ ရေးပို့နိုင်ပါသည်။</p>
+
+    <form id="wish-form">
+      <label for="name">သင့်အမည် *</label>
+      <input id="name" required placeholder="ဥပမာ မောင်မောင်" />
+
+      <label for="message">ဆုတောင်း / Message *</label>
+      <textarea id="message" rows="4" required placeholder="မွေးနေ့မှာ ပျော်ရွှင်ပါစေ..."></textarea>
+
+      <label for="note">လိပ်စာ သို့မဟုတ် Gift Note (optional)</label>
+      <input id="note" placeholder="လက်ဆောင်ပို့ရန် မှတ်ချက်" />
+
+      <button type="submit" id="send-btn">ပို့မည်</button>
+    </form>
+
+    <p id="status"></p>
+  </main>
+
+  <script>
+    // Google Apps Script Web App URL ထည့်ပါ (ဖုန်း/Laptop ကြား တစ်နေရာတည်း စုစည်းလိုလျှင်)
+    const SCRIPT_URL = "";
+    const STORAGE_KEY = "hbd_user_wishes_v1";
+
+    function loadLocal() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveLocal(list) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch {}
+    }
+
+    document.getElementById("wish-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("send-btn");
+      const status = document.getElementById("status");
+
+      const entry = {
+        name: document.getElementById("name").value.trim(),
+        message: document.getElementById("message").value.trim(),
+        note: document.getElementById("note").value.trim(),
+        time: new Date().toLocaleString(),
+      };
+
+      btn.disabled = true;
+      status.className = "muted";
+      status.textContent = "ပို့နေပါသည်...";
+
+      const list = loadLocal();
+      list.unshift(entry);
+      saveLocal(list);
+
+      if (SCRIPT_URL) {
+        try {
+          const res = await fetch(SCRIPT_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "submitPublicGift", ...entry }),
+          });
+          const json = await res.json();
+          if (!json.ok) {
+            status.className = "err";
+            status.textContent = json.error || "Server သို့ ပို့မရပါ။";
+            btn.disabled = false;
+            return;
+          }
+        } catch {
+          status.className = "err";
+          status.textContent = "ချိတ်ဆက်မှု error ဖြစ်ပါသည်။ SCRIPT_URL ကို စစ်ပါ။";
+          btn.disabled = false;
+          return;
+        }
+      }
+
+      e.target.reset();
+      btn.disabled = false;
+      status.className = "ok";
+      status.textContent = "ကျေးဇူးတင်ပါတယ်။ သင့်ဆုတောင်းကို ပို့ပြီးပါပြီ။";
+    });
+  </script>
+</body>
+</html>
