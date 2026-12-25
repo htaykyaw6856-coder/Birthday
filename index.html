@@ -52,12 +52,54 @@
         0 1px 0 rgba(255, 255, 255, 0.8) inset;
     }
 
+    .hero-top {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .photo-wrap {
+      position: relative;
+      width: 108px;
+      height: 108px;
+      border-radius: 50%;
+      padding: 4px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
+      box-shadow: 0 12px 26px rgba(79, 70, 229, 0.22);
+      margin-bottom: 14px;
+    }
+
+    .photo-box {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      background: linear-gradient(145deg, #fdf2f8, #eef2ff);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .photo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+
     .header-meta {
       display: flex;
       flex-wrap: wrap;
+      justify-content: center;
       align-items: center;
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .badge {
@@ -87,7 +129,7 @@
 
     h1 {
       margin: 0 0 8px;
-      font-size: clamp(26px, 5vw, 32px);
+      font-size: clamp(25px, 5vw, 31px);
       line-height: 1.25;
       background: linear-gradient(90deg, #1e1b4b, var(--primary), var(--primary-2));
       -webkit-background-clip: text;
@@ -99,7 +141,7 @@
       color: var(--muted);
       font-size: 14.5px;
       line-height: 1.6;
-      margin: 0 0 20px;
+      margin: 0 0 18px;
     }
 
     .chips {
@@ -211,13 +253,19 @@
 </head>
 <body>
   <main class="card">
-    <div class="header-meta">
-      <div class="badge">✨ Birthday Guestbook</div>
-      <div class="age-pill" id="age-badge"></div>
-    </div>
+    <div class="hero-top">
+      <div class="photo-wrap">
+        <div class="photo-box" id="photo-box">🎂</div>
+      </div>
 
-    <h1 id="hero-title">Happy Birthday! 🎂</h1>
-    <p class="muted" id="hero-subtitle">မွေးနေ့ဆုတောင်းစာနှင့် လက်ဆောင်မှတ်ချက်ကို ဒီမှာ ရေးပို့နိုင်ပါသည်။</p>
+      <div class="header-meta">
+        <div class="badge">✨ Birthday Guestbook</div>
+        <div class="age-pill" id="age-badge"></div>
+      </div>
+
+      <h1 id="hero-title">Happy Birthday! 🎂</h1>
+      <p class="muted" id="hero-subtitle">မွေးနေ့ဆုတောင်းစာနှင့် လက်ဆောင်မှတ်ချက်ကို ဒီမှာ ရေးပို့နိုင်ပါသည်။</p>
+    </div>
 
     <div class="chips" aria-label="Quick wishes">
       <button type="button" class="chip" data-wish="မွေးနေ့မှာ ပျော်ရွှင်ပြီး ကျန်းမာချမ်းသာပါစေ 🎂">🎂 ပျော်ရွှင်ပါစေ</button>
@@ -244,17 +292,18 @@
 
   <script>
     // မွေးနေ့ရှင် အချက်အလက် (ဒီနေရာမှာ ပြင်နိုင်ပါသည်)
-    const BIRTHDAY_NAME = "မွေးနေ့ရှင်နာမည်"; // ဥပမာ "Su Su" သို့မဟုတ် "မေမေ"
-    const BIRTHDAY_AGE = 25;                 // ဥပမာ 25 (မပြချင်ရင် "" ထားပါ)
+    const BIRTHDAY_NAME = "Ma Soe Sandar Tun"; // ဥပမာ "Su Su" သို့မဟုတ် "မေမေ"
+    const BIRTHDAY_AGE = 25 + 1;                 // ဥပမာ 25 (မပြချင်ရင် "" ထားပါ)
+    const BIRTHDAY_PHOTO = "./birthday.jpg"; // GitHub repo ထဲက ပုံဖိုင်လမ်းကြောင်း (သို့မဟုတ် image URL)
 
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxuJxd2NTCJxC3cA31zT3jiJF7JO2S0xmJ6lvy18fC8HTl5jlWCKIgj30jNpJw5fb_-EQ/exec";
     const STORAGE_KEY = "hbd_user_wishes_v1";
 
-    // Header တွင် နာမည်နှင့် အသက်ကို အလိုအလျောက် ပြသပေးခြင်း
     (function applyBirthdayProfile() {
       const titleEl = document.getElementById("hero-title");
       const ageBadge = document.getElementById("age-badge");
       const subtitleEl = document.getElementById("hero-subtitle");
+      const photoBox = document.getElementById("photo-box");
 
       if (BIRTHDAY_NAME) {
         titleEl.textContent = `Happy Birthday, ${BIRTHDAY_NAME}! 🎂`;
@@ -266,6 +315,17 @@
         ageBadge.textContent = `🎉 အသက် ${BIRTHDAY_AGE} နှစ်ပြည့်`;
       } else {
         ageBadge.style.display = "none";
+      }
+
+      if (BIRTHDAY_PHOTO) {
+        const img = document.createElement("img");
+        img.src = BIRTHDAY_PHOTO;
+        img.alt = BIRTHDAY_NAME ? `${BIRTHDAY_NAME} photo` : "Birthday photo";
+        img.onerror = () => {
+          photoBox.textContent = BIRTHDAY_NAME ? BIRTHDAY_NAME.trim().charAt(0) : "🎂";
+        };
+        photoBox.innerHTML = "";
+        photoBox.appendChild(img);
       }
     })();
 
@@ -355,7 +415,7 @@
 
       e.target.reset();
       btn.disabled = false;
-      setStatus("ok", "ကျေးဇူးတင်ပါတယ်။ သင့်ဆုတောင်းကို ပို့ပြီးပါပြီ။ (Google Sheet တွင် စစ်ပါ)");
+      setStatus("ok", "ကျေးဇူးတင်ပါတယ်။ သင့်ဆုတောင်းကို ပို့ပြီးပါပြီ။");
     });
   </script>
 </body>
